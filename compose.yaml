@@ -1,7 +1,7 @@
 
 services:
   app:
-    build: .
+    image: ghcr.io/g3nehemias/stadium-rewarding-application:latest
     container_name: stadium-app
     ports:
       - "8080:8080"
