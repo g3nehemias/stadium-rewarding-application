@@ -34,3 +34,8 @@ build/
 
 ### Environment variables ###
 .env
+
+# Local database files
+data/
+*.mv.db
+*.trace.db
