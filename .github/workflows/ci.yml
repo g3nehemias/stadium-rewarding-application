@@ -9,13 +9,13 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-  packages: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
       - name: Checkout repository
@@ -51,3 +51,28 @@ jobs:
           tags: |
             ghcr.io/g3nehemias/stadium-rewarding-application:latest
             ghcr.io/g3nehemias/stadium-rewarding-application:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Ubuntu VM 160
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, x64]
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Pull latest Docker image
+        run: |
+          cd /opt/stadium-rewarding
+          docker compose pull app
+
+      - name: Restart application with latest image
+        run: |
+          cd /opt/stadium-rewarding
+          docker compose up -d --no-deps app
+
+      - name: Verify deployment
+        run: |
+          cd /opt/stadium-rewarding
+          docker compose ps
